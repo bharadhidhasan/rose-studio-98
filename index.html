@@ -1,0 +1,920 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f3ec">
+  <title>Rose Studio — a bouquet for someone lovely</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #342b29;
+      --muted: #766b66;
+      --paper: #f7f3ec;
+      --card: #fffdf9;
+      --line: #e6ddd3;
+      --rose: #a83e50;
+      --rose-dark: #793240;
+      --sage: #597763;
+      --leaf: #506b55;
+      --leaf-soft: #eef2e9;
+      --shadow: 0 16px 48px rgba(67, 45, 37, .08);
+      font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 83% 3%, rgba(223, 186, 168, .16), transparent 30rem),
+        repeating-linear-gradient(0deg, transparent 0 31px, rgba(91, 112, 82, .025) 31px 32px),
+        var(--paper);
+      color: var(--ink);
+      min-width: 320px;
+    }
+
+    button, input, select, textarea { font: inherit; }
+    button { color: inherit; }
+    :focus-visible { outline: 3px solid #b65367; outline-offset: 3px; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: .8rem clamp(1rem, 5vw, 4.5rem);
+      border-bottom: 1px solid rgba(179, 193, 169, .75);
+      background: rgba(247, 243, 236, .94);
+      backdrop-filter: blur(12px);
+    }
+    .brand { display: flex; align-items: center; gap: .75rem; }
+    .brand-mark {
+      width: 2.5rem; height: 2.5rem; display: grid; place-items: center;
+      border: 1px solid #b9c9b3; border-radius: 50% 50% 50% 8%; color: var(--leaf);
+      background: var(--leaf-soft); transform: rotate(-12deg);
+      font-size: 1.35rem;
+    }
+    .brand-mark::first-letter { transform: rotate(12deg); }
+    .brand-name { font-size: 1rem; letter-spacing: .12em; text-transform: uppercase; }
+    .brand-note { color: var(--muted); font: .72rem/1.3 Arial, sans-serif; letter-spacing: .04em; }
+    .live-total {
+      display: flex; align-items: baseline; gap: .5rem; white-space: nowrap;
+      padding: .55rem .85rem; border: 1px solid #e5cec5; border-radius: 999px;
+      background: #fffaf6; color: var(--rose-dark);
+    }
+    .live-total span { font: .66rem Arial, sans-serif; letter-spacing: .12em; text-transform: uppercase; }
+    .live-total strong { font-size: 1.12rem; }
+
+    .page { width: min(1200px, calc(100% - 2rem)); margin: 0 auto; padding: 2rem 0 4rem; }
+    .intro { margin: 0 0 1.5rem; }
+    .eyebrow { color: var(--rose); font: .7rem Arial, sans-serif; letter-spacing: .18em; text-transform: uppercase; }
+    h1 { margin: .35rem 0 .45rem; font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 500; letter-spacing: -.04em; }
+    .intro p { max-width: 38rem; margin: 0; color: var(--muted); font: .94rem/1.6 Arial, sans-serif; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(330px, .92fr); gap: 1.35rem; align-items: start; }
+    .steps { min-width: 0; }
+    .step-nav { display: flex; gap: .5rem; margin-bottom: .85rem; }
+    .tab {
+      flex: 1; display: flex; gap: .55rem; align-items: center; justify-content: center;
+      min-height: 3rem; padding: .55rem .7rem; border: 1px solid var(--line); border-radius: .75rem;
+      background: rgba(255,253,249,.7); color: var(--muted); cursor: pointer;
+      font: .82rem Arial, sans-serif;
+    }
+    .tab[aria-selected="true"] { border-color: #839b7d; background: #f2f5ee; color: var(--leaf); box-shadow: 0 4px 14px rgba(80,107,85,.09); }
+    .tab-number { display: grid; width: 1.35rem; height: 1.35rem; place-items: center; border: 1px solid currentColor; border-radius: 50%; font-size: .68rem; }
+    .step-panel { min-height: 480px; padding: clamp(1.1rem, 3vw, 1.65rem); border: 1px solid var(--line); border-radius: 1rem; background: var(--card); box-shadow: var(--shadow); }
+    .step-panel[hidden] { display: none; }
+    .panel-heading { margin: 0 0 .25rem; font-size: 1.65rem; font-weight: 500; }
+    .panel-hint { margin: 0 0 1.35rem; color: var(--muted); font: .84rem/1.5 Arial, sans-serif; }
+    fieldset { min-width: 0; margin: 0 0 1.4rem; padding: 0; border: 0; }
+    legend, .field-label { display: block; margin-bottom: .55rem; font-size: 1rem; font-weight: 600; }
+    .field-sub { color: var(--muted); font: .76rem Arial, sans-serif; font-weight: 400; }
+    .choice-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; }
+    .choice-grid.size-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .choice {
+      position: relative; min-height: 3rem; display: flex; align-items: center; gap: .5rem;
+      padding: .65rem .7rem; border: 1px solid var(--line); border-radius: .7rem;
+      background: #fffefa; cursor: pointer; font: .82rem Arial, sans-serif;
+      transition: border-color .15s, background .15s, transform .15s;
+    }
+    .choice:hover { border-color: #c28b88; transform: translateY(-1px); }
+    .choice:has(input:checked) { border-color: var(--leaf); background: #f1f5ed; box-shadow: inset 0 0 0 1px var(--leaf); }
+    .choice input { accent-color: var(--rose); margin: 0; }
+    .swatch { width: 1.05rem; height: 1.05rem; flex: 0 0 auto; border: 1px solid rgba(0,0,0,.16); border-radius: 50%; }
+    .rose-choice:has(input:checked) .swatch { outline: 2px solid #fffefa; box-shadow: 0 0 0 3px var(--leaf); }
+    .rose-choice-copy { min-width: 0; }
+    .rose-count { display: block; margin-top: .18rem; color: var(--leaf); font-size: .68rem; font-weight: 700; }
+    .choice .sub-price { display: block; margin-top: .18rem; color: var(--muted); font-size: .68rem; }
+    .select-row { display: grid; grid-template-columns: minmax(0,1fr) minmax(120px,.5fr); gap: .8rem; align-items: end; }
+    .form-field label { display: block; margin-bottom: .45rem; font-size: .95rem; font-weight: 600; }
+    select, input[type="text"], textarea {
+      width: 100%; padding: .72rem .8rem; border: 1px solid #d9cec4; border-radius: .6rem;
+      background: #fff; color: var(--ink); font: .88rem Arial, sans-serif;
+    }
+    select { cursor: pointer; }
+    .check-row { display: flex; align-items: center; gap: .6rem; margin: .1rem 0 .8rem; font: .86rem Arial, sans-serif; cursor: pointer; }
+    .check-row input { width: 1rem; height: 1rem; accent-color: var(--rose); }
+    .split-control { margin-top: .9rem; padding: .85rem; border: 1px solid #eee3db; border-radius: .7rem; background: #fdf9f5; }
+    .split-top { display: flex; justify-content: space-between; gap: .5rem; margin-bottom: .5rem; font: .8rem Arial, sans-serif; }
+    input[type="range"] { width: 100%; accent-color: var(--rose); }
+    .step-actions { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-top: 1.5rem; }
+    .button {
+      display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
+      min-height: 2.75rem; padding: .7rem 1rem; border: 1px solid #cbbcb1; border-radius: 999px;
+      background: transparent; cursor: pointer; font: .84rem Arial, sans-serif; transition: .15s ease;
+    }
+    .button:hover { background: #f8f0ea; border-color: #ad7b77; }
+    .button.primary { border-color: var(--rose-dark); background: var(--rose-dark); color: #fffaf6; }
+    .button.primary:hover { background: #622630; }
+    .button:disabled { opacity: .48; cursor: not-allowed; }
+    .button.small { min-height: 2.35rem; padding: .55rem .8rem; font-size: .78rem; }
+    .mobile-dock { display: none; }
+
+    .preview-column { position: sticky; top: 5rem; }
+    .preview-card { overflow: hidden; border: 1px solid var(--line); border-radius: 1rem; background: #fffcf8; box-shadow: var(--shadow); }
+    .preview-top { display: flex; align-items: baseline; justify-content: space-between; padding: 1.15rem 1.25rem 0; }
+    .preview-top h2 { margin: 0; font-size: 1.25rem; font-weight: 500; }
+    .preview-top span { color: var(--muted); font: .7rem Arial, sans-serif; }
+    .bouquet-svg { display: block; width: 100%; height: auto; min-height: 280px; }
+    .preview-caption { padding: .85rem 1.15rem 1.1rem; border-top: 1px solid #eee5dc; color: var(--muted); font: .78rem/1.5 Arial, sans-serif; text-align: center; }
+    .mini-total { display: flex; align-items: center; justify-content: space-between; padding: .9rem 1.15rem; border-top: 1px solid #eee5dc; background: #fbf5ef; }
+    .mini-total span { color: var(--muted); font: .72rem Arial, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+    .mini-total strong { color: var(--rose-dark); font-size: 1.25rem; }
+
+    .toggle-list { display: grid; gap: .6rem; }
+    .toggle-card { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .85rem; border: 1px solid var(--line); border-radius: .7rem; background: #fff; font: .84rem Arial, sans-serif; }
+    .toggle-card label { display: flex; align-items: center; gap: .65rem; cursor: pointer; }
+    .toggle-card input { width: 1rem; height: 1rem; accent-color: var(--rose); }
+    .toggle-card .extra-price { color: var(--muted); white-space: nowrap; }
+    .delivery-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .55rem; }
+    .text-field { margin-bottom: 1rem; }
+    textarea { min-height: 6.4rem; resize: vertical; line-height: 1.45; }
+    .counter { display: flex; justify-content: flex-end; margin-top: .35rem; color: var(--muted); font: .72rem Arial, sans-serif; }
+    .counter.over { color: #a52e38; font-weight: 700; }
+    .prompt-box { margin-top: 1.2rem; padding: 1rem; border: 1px solid #e6d9ce; border-radius: .8rem; background: #fbf6f0; }
+    .prompt-box h3 { margin: 0 0 .35rem; font-size: 1.05rem; font-weight: 500; }
+    .prompt-box p { margin: 0 0 .7rem; color: var(--muted); font: .77rem/1.45 Arial, sans-serif; }
+    .prompt-box textarea { min-height: 5rem; background: #fffdf9; font-size: .78rem; }
+    .prompt-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .65rem; }
+    .status { min-height: 1.1rem; color: var(--sage); font: .75rem Arial, sans-serif; }
+    .quote-box { display: none; margin-top: 1rem; padding: 1rem; border: 1px solid #dfcec1; border-radius: .8rem; background: #fbf6f0; }
+    .quote-box.visible { display: block; }
+    .quote-box h3 { margin: 0 0 .7rem; font-size: 1.15rem; font-weight: 500; }
+    .quote-lines { display: grid; grid-template-columns: 1fr auto; gap: .45rem .8rem; margin: 0; font: .82rem/1.4 Arial, sans-serif; }
+    .quote-lines dt { color: var(--muted); }
+    .quote-lines dd { margin: 0; text-align: right; }
+    .quote-lines .grand { padding-top: .55rem; border-top: 1px solid #dfcec1; color: var(--rose-dark); font-size: .95rem; font-weight: 700; }
+    .gift-card { margin-top: .9rem; padding: 1rem; border: 1px solid #e4d2c7; border-radius: .75rem; background: linear-gradient(135deg,#fffaf5,#f4e4dd); }
+    .gift-card .card-label { margin-bottom: .45rem; color: var(--rose); font: .64rem Arial, sans-serif; letter-spacing: .15em; text-transform: uppercase; }
+    .gift-card p { margin: 0; font-size: 1rem; line-height: 1.5; overflow-wrap: anywhere; }
+    .quote-actions { margin-top: .9rem; }
+    .footnote { margin: 1rem 0 0; color: var(--muted); font: .72rem/1.45 Arial, sans-serif; }
+    .gift-card { border-style: dashed; border-color: #b9c8b2; }
+    .preview-card { border-color: #d6dfd0; }
+    .preview-top h2 { color: var(--leaf); }
+    .preview-caption { background: #fafbf7; }
+    .mobile-dock-total { display: grid; gap: .12rem; white-space: nowrap; }
+    .mobile-dock-total span { color: var(--muted); font: .62rem Arial, sans-serif; letter-spacing: .1em; text-transform: uppercase; }
+    .mobile-dock-total strong { color: var(--rose-dark); font-size: 1.05rem; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+    @media (max-width: 820px) {
+      .page { width: min(680px, calc(100% - 1.25rem)); padding-top: 1.35rem; padding-bottom: 6rem; }
+      .layout { grid-template-columns: 1fr; }
+      .preview-column { position: static; grid-row: 1; }
+      .steps { grid-row: 2; }
+      .step-panel { min-height: 0; }
+      .bouquet-svg { max-height: 380px; }
+      .mobile-dock {
+        position: fixed; inset: auto 0 0; z-index: 8; display: flex; align-items: center;
+        gap: .55rem; padding: .55rem max(1rem, env(safe-area-inset-right)) calc(.55rem + env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+        border-top: 1px solid #d6dfd0; background: rgba(255, 253, 248, .97);
+        box-shadow: 0 -8px 26px rgba(51, 65, 48, .1); backdrop-filter: blur(12px);
+      }
+      .mobile-dock-total { margin-right: auto; }
+      .mobile-dock .button { min-height: 2.7rem; }
+      #mobileNext { min-width: 7rem; }
+    }
+    @media (max-width: 520px) {
+      .topbar { padding: .65rem .8rem; }
+      .brand-mark { width: 2.1rem; height: 2.1rem; }
+      .brand-name { font-size: .83rem; }
+      .brand-note { font-size: .65rem; }
+      .live-total { padding: .48rem .65rem; gap: .35rem; }
+      .live-total span { font-size: .58rem; }
+      .live-total strong { font-size: 1rem; }
+      .page { width: calc(100% - 1rem); padding-top: 1rem; }
+      .intro { margin-bottom: 1rem; }
+      .intro p { font-size: .85rem; }
+      .step-nav { gap: .3rem; }
+      .tab { gap: .3rem; min-height: 2.7rem; padding: .45rem .25rem; font-size: .69rem; }
+      .tab-number { width: 1.15rem; height: 1.15rem; font-size: .6rem; }
+      .step-panel { padding: 1rem; }
+      .choice-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .choice-grid.size-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .choice-grid.size-grid .choice { justify-content: center; padding: .55rem .25rem; }
+      .select-row { grid-template-columns: 1fr 1fr; gap: .55rem; }
+      .preview-top { padding: .9rem .9rem 0; }
+      .bouquet-svg { min-height: 230px; }
+      .preview-caption { padding: .65rem .8rem; }
+      .mini-total { padding: .7rem .9rem; }
+      .step-actions .button { min-height: 2.55rem; padding: .6rem .8rem; }
+    }
+    @media (max-width: 380px) {
+      .topbar { gap: .35rem; padding: .55rem .5rem; }
+      .brand { gap: .45rem; }
+      .brand-note { display: none; }
+      .brand-name { font-size: .75rem; letter-spacing: .1em; }
+      .live-total { gap: .25rem; padding: .42rem .5rem; }
+      .live-total span { font-size: 0; }
+      .live-total span::after { content: "Total"; font-size: .57rem; letter-spacing: .08em; }
+      #resetDesigner { padding-inline: .55rem; }
+      .mobile-dock { gap: .35rem; padding-inline: .55rem; }
+      .mobile-dock .button { padding-inline: .7rem; }
+      #mobileNext { min-width: 6.4rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand" aria-label="Rose Studio">
+      <div class="brand-mark" aria-hidden="true">✿</div>
+      <div>
+        <div class="brand-name">Rose Studio</div>
+        <div class="brand-note">Hand-picked, heart-wrapped, always yours</div>
+      </div>
+    </div>
+    <div class="live-total" aria-live="polite" aria-atomic="true">
+      <span>Running total</span><strong id="headerTotal">Rs 450</strong>
+    </div>
+    <button class="button small" id="resetDesigner" type="button" aria-label="Reset bouquet choices and clear personal fields">Reset</button>
+  </header>
+
+  <main class="page">
+    <section class="intro" aria-labelledby="pageTitle">
+      <div class="eyebrow">Mira’s little flower shop</div>
+      <h1 id="pageTitle">Make it yours.</h1>
+      <p>Choose the roses, wrap them with care, and leave a few kind words. Your bouquet takes shape as you go.</p>
+    </section>
+
+    <div class="layout">
+      <section class="steps" aria-label="Bouquet designer">
+        <nav class="step-nav" role="tablist" aria-label="Design steps">
+          <button class="tab" id="tab-bouquet" role="tab" aria-selected="true" aria-controls="panel-bouquet" tabindex="0" data-step="0"><span class="tab-number">1</span> Bouquet</button>
+          <button class="tab" id="tab-finishing" role="tab" aria-selected="false" aria-controls="panel-finishing" tabindex="-1" data-step="1"><span class="tab-number">2</span> Finishing</button>
+          <button class="tab" id="tab-gift" role="tab" aria-selected="false" aria-controls="panel-gift" tabindex="-1" data-step="2"><span class="tab-number">3</span> Gift &amp; quote</button>
+        </nav>
+
+        <section class="step-panel" id="panel-bouquet" role="tabpanel" aria-labelledby="tab-bouquet">
+          <h2 class="panel-heading">Choose your roses</h2>
+          <p class="panel-hint">A few stems or a generous handful—start with the shape of your bouquet.</p>
+          <fieldset>
+            <legend>Bouquet size <span class="field-sub">· roses per bouquet</span></legend>
+            <div class="choice-grid size-grid" id="sizeChoices">
+              <label class="choice"><input type="radio" name="size" value="6" checked><span>6 stems</span></label>
+              <label class="choice"><input type="radio" name="size" value="9"><span>9 stems</span></label>
+              <label class="choice"><input type="radio" name="size" value="12"><span>12 stems</span></label>
+              <label class="choice"><input type="radio" name="size" value="18"><span>18 stems</span></label>
+            </div>
+          </fieldset>
+          <div class="form-field" style="margin-bottom:1.35rem">
+            <label for="quantity">How many bouquets?</label>
+            <select id="quantity" aria-label="Number of whole bouquets">
+              <option value="1">1 bouquet</option><option value="2">2 bouquets</option><option value="3">3 bouquets</option>
+              <option value="4">4 bouquets</option><option value="5">5 bouquets</option>
+            </select>
+          </div>
+          <fieldset>
+            <legend>Main rose colour</legend>
+            <div class="choice-grid" id="mainColors"></div>
+          </fieldset>
+          <fieldset>
+            <label class="check-row" for="useSecond"><input id="useSecond" type="checkbox"> Add a second rose colour</label>
+            <div id="secondColorControls" hidden>
+              <div class="select-row">
+                <div class="form-field">
+                  <label for="secondColor">Second colour</label>
+                  <select id="secondColor"></select>
+                </div>
+                <div class="form-field">
+                  <label for="secondCount">Second-colour stems</label>
+                  <select id="secondCount" aria-label="Number of second-colour stems"></select>
+                </div>
+              </div>
+              <div class="split-control">
+                <div class="split-top"><span>Adjust the colour split</span><strong id="splitReadout">3 of 6</strong></div>
+                <input id="splitRange" type="range" min="1" max="5" value="3" aria-label="Second-colour stems">
+              </div>
+            </div>
+          </fieldset>
+          <div class="step-actions">
+            <button class="button" type="button" disabled aria-disabled="true">Back</button>
+            <button class="button primary" type="button" data-next="1">Next <span aria-hidden="true">→</span></button>
+          </div>
+        </section>
+
+        <section class="step-panel" id="panel-finishing" role="tabpanel" aria-labelledby="tab-finishing" hidden>
+          <h2 class="panel-heading">Finishing touches</h2>
+          <p class="panel-hint">Each bouquet gets its own paper, ribbon and finishing sprigs.</p>
+          <fieldset>
+            <legend>Wrapping paper <span class="field-sub">· per bouquet</span></legend>
+            <div class="choice-grid" id="paperChoices"></div>
+          </fieldset>
+          <fieldset>
+            <legend>Ribbon <span class="field-sub">· complimentary</span></legend>
+            <div class="choice-grid" id="ribbonChoices"></div>
+          </fieldset>
+          <fieldset>
+            <legend>Foliage <span class="field-sub">· per bouquet</span></legend>
+            <div class="choice-grid" id="foliageChoices"></div>
+          </fieldset>
+          <div class="step-actions">
+            <button class="button" type="button" data-back="0">← Back</button>
+            <button class="button primary" type="button" data-next="2">Next <span aria-hidden="true">→</span></button>
+          </div>
+        </section>
+
+        <section class="step-panel" id="panel-gift" role="tabpanel" aria-labelledby="tab-gift" hidden>
+          <h2 class="panel-heading">Gift &amp; quote</h2>
+          <p class="panel-hint">Add a personal touch, then review your itemised quote. This is a design preview, not an order.</p>
+          <fieldset>
+            <legend>Getting it to you</legend>
+            <div class="delivery-grid">
+              <label class="choice"><input type="radio" name="delivery" value="pickup" checked><span>Free pickup</span></label>
+              <label class="choice"><input type="radio" name="delivery" value="delivery"><span>Local delivery<span class="sub-price">Rs 80 per order</span></span></label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Optional treats <span class="field-sub">· once per order</span></legend>
+            <div class="toggle-list">
+              <div class="toggle-card"><label for="vase"><input id="vase" type="checkbox"><span>Glass vase</span></label><span class="extra-price">Rs 150</span></div>
+              <div class="toggle-card"><label for="chocolates"><input id="chocolates" type="checkbox"><span>Box of chocolates</span></label><span class="extra-price">Rs 200</span></div>
+            </div>
+          </fieldset>
+          <div class="form-field text-field">
+            <label for="recipient">Recipient <span class="field-sub">· optional</span></label>
+            <input id="recipient" type="text" maxlength="80" autocomplete="off" placeholder="Who is this bouquet for?">
+          </div>
+          <fieldset>
+            <legend>Occasion</legend>
+            <div class="choice-grid">
+              <label class="choice"><input type="radio" name="occasion" value="Birthday" checked><span>Birthday</span></label>
+              <label class="choice"><input type="radio" name="occasion" value="Thank you"><span>Thank you</span></label>
+              <label class="choice"><input type="radio" name="occasion" value="Congratulations"><span>Congratulations</span></label>
+            </div>
+          </fieldset>
+          <div class="form-field text-field">
+            <label for="note">Gift note <span class="field-sub">· optional</span></label>
+            <textarea id="note" maxlength="160" placeholder="Write a little something from you…"></textarea>
+            <div class="counter" id="noteCounter" aria-live="polite">0 / 160</div>
+          </div>
+          <div class="prompt-box">
+            <h3>Need a little writing inspiration?</h3>
+            <p>Select or copy this prompt into a separate AI chat. When you have a reply, paste it into your gift note and make it your own.</p>
+            <label class="sr-only" for="aiPrompt">Selectable AI writing prompt</label>
+            <textarea id="aiPrompt" readonly></textarea>
+            <div class="prompt-actions">
+              <button class="button small" id="copyPrompt" type="button">Copy AI prompt</button>
+              <span class="status" id="copyStatus" role="status" aria-live="polite">Or select the prompt and press Ctrl+C (⌘C on Mac).</span>
+            </div>
+          </div>
+          <div class="step-actions">
+            <button class="button" type="button" data-back="1">← Back</button>
+            <button class="button primary" id="reviewQuote" type="button">Review quote</button>
+          </div>
+          <section class="quote-box" id="quoteBox" aria-labelledby="quoteTitle" aria-live="polite">
+            <h3 id="quoteTitle">Your Rose Studio quote</h3>
+            <dl class="quote-lines" id="quoteLines"></dl>
+            <div class="gift-card">
+              <div class="card-label">Your gift card</div>
+              <p id="cardPreview"></p>
+            </div>
+            <div class="quote-actions"><button class="button primary small" id="downloadQuote" type="button">Download quote (.txt)</button></div>
+          </section>
+          <p class="footnote">Prices are in rupees (Rs). This offline designer does not place real orders or promise delivery.</p>
+        </section>
+      </section>
+
+      <aside class="preview-column" aria-label="Live bouquet preview">
+        <div class="preview-card">
+          <div class="preview-top"><h2>Your bouquet</h2><span id="previewStemCount">6 roses</span></div>
+          <svg class="bouquet-svg" id="bouquetSvg" viewBox="0 0 560 470" role="img" aria-labelledby="bouquetTitle bouquetDescription">
+            <title id="bouquetTitle">Your custom rose bouquet</title>
+            <desc id="bouquetDescription">A bouquet of six classic red roses in kraft paper with a wine ribbon and greenery.</desc>
+            <defs>
+              <linearGradient id="paperShade" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#ead3b5"/><stop offset="1" stop-color="#cba783"/></linearGradient>
+              <linearGradient id="leafShade" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#789477"/><stop offset="1" stop-color="#48654f"/></linearGradient>
+              <filter id="softShadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="7"/><feOffset dy="7"/><feComponentTransfer><feFuncA type="linear" slope=".16"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            </defs>
+            <ellipse cx="280" cy="432" rx="150" ry="15" fill="#604c3e" opacity=".09"></ellipse>
+            <g id="foliageLayer"></g>
+            <g id="stemLayer"></g>
+            <g id="wrapLayer"></g>
+            <g id="roseLayer" filter="url(#softShadow)"></g>
+            <g id="ribbonLayer"></g>
+          </svg>
+          <div class="preview-caption" id="previewCaption">Classic Red · Kraft · Wine ribbon · Greenery</div>
+          <div class="mini-total"><span>Estimated total</span><strong id="previewTotal">Rs 450</strong></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <nav class="mobile-dock" aria-label="Quick step navigation">
+    <div class="mobile-dock-total" aria-live="polite">
+      <span>Running total</span><strong id="dockTotal">Rs 450</strong>
+    </div>
+    <button class="button" id="mobileBack" type="button" aria-label="Go to previous step">Back</button>
+    <button class="button primary" id="mobileNext" type="button">Next</button>
+  </nav>
+
+  <script>
+    (() => {
+      "use strict";
+      const roses = [
+        { name: "Classic Red", price: 75, color: "#b83245", dark: "#762438", light: "#ed7780", swatch: "#b83245" },
+        { name: "Blush Pink", price: 100, color: "#d9788c", dark: "#a74965", light: "#f6b8bf", swatch: "#df91a0" },
+        { name: "Ivory Rose", price: 125, color: "#e9d8b8", dark: "#b99c76", light: "#fff1d9", swatch: "#e8d9bd" },
+        { name: "Apricot", price: 90, color: "#e68e68", dark: "#ae5745", light: "#ffc39a", swatch: "#e99873" },
+        { name: "Lavender", price: 110, color: "#9878b8", dark: "#634d89", light: "#c5a5d8", swatch: "#a78cbd" },
+        { name: "Sunshine", price: 80, color: "#e7b648", dark: "#a87726", light: "#ffdc79", swatch: "#e8c052" }
+      ];
+      const papers = [
+        { name: "Kraft", price: 0, color: "#d3b38f", edge: "#ae8b68" },
+        { name: "Blush", price: 40, color: "#eab4b3", edge: "#cd888a" },
+        { name: "Sage", price: 40, color: "#9bac91", edge: "#6d816e" },
+        { name: "Midnight", price: 60, color: "#3d405e", edge: "#262943" }
+      ];
+      const ribbons = [
+        { name: "Wine", color: "#743047", shine: "#a65b6c" },
+        { name: "Gold", color: "#c1943f", shine: "#ebcd7e" },
+        { name: "Cream", color: "#f1dfbf", shine: "#fff5dc" },
+        { name: "Forest", color: "#3f6652", shine: "#77947a" }
+      ];
+      const foliageOptions = [
+        { name: "Greenery", price: 0 },
+        { name: "Baby’s breath", price: 50 },
+        { name: "Lavender sprigs", price: 70 },
+        { name: "Eucalyptus", price: 40 }
+      ];
+      const sizes = [6, 9, 12, 18];
+      const state = {
+        size: 6, quantity: 1, main: "Classic Red", useSecond: false, second: "Blush Pink", secondCount: 3,
+        paper: "Kraft", ribbon: "Wine", foliage: "Greenery", delivery: "pickup", vase: false, chocolates: false,
+        recipient: "", occasion: "Birthday", note: ""
+      };
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+      const money = amount => `Rs ${amount.toLocaleString("en-IN")}`;
+      const chosen = (list, name) => list.find(item => item.name === name);
+      const svgNS = "http://www.w3.org/2000/svg";
+
+      function buildChoices(target, items, group, { priceLabel = false, swatches = false, priceSuffix = "/ bouquet" } = {}) {
+        const container = $(target);
+        items.forEach(item => {
+          const label = document.createElement("label");
+          label.className = swatches ? "choice rose-choice" : "choice";
+          const input = document.createElement("input");
+          input.type = "radio";
+          input.name = group;
+          input.value = item.name;
+          if (swatches) {
+            const swatch = document.createElement("span");
+            swatch.className = "swatch";
+            swatch.style.backgroundColor = item.swatch;
+            swatch.setAttribute("aria-label", `${item.name} colour swatch`);
+            swatch.setAttribute("aria-hidden", "true");
+            label.append(input, swatch);
+          } else label.append(input);
+          const text = document.createElement("span");
+          if (swatches) text.className = "rose-choice-copy";
+          text.append(document.createTextNode(item.name));
+          if (priceLabel) {
+            const sub = document.createElement("span");
+            sub.className = "sub-price";
+            sub.textContent = item.price === 0 ? "Free" : `${swatches ? "" : "+"}${money(item.price)} ${priceSuffix}`;
+            text.append(sub);
+          }
+          if (swatches) {
+            const count = document.createElement("span");
+            count.className = "rose-count";
+            count.textContent = "0 stems";
+            text.append(count);
+          }
+          label.append(text);
+          container.append(label);
+        });
+      }
+
+      buildChoices("#mainColors", roses, "main", { priceLabel: true, swatches: true, priceSuffix: "/ stem" });
+      buildChoices("#paperChoices", papers, "paper", { priceLabel: true });
+      buildChoices("#ribbonChoices", ribbons, "ribbon");
+      buildChoices("#foliageChoices", foliageOptions, "foliage", { priceLabel: true });
+
+      function syncInputs() {
+        $$('input[name="size"]').forEach(input => input.checked = Number(input.value) === state.size);
+        $$('input[name="main"]').forEach(input => input.checked = input.value === state.main);
+        $$('input[name="paper"]').forEach(input => input.checked = input.value === state.paper);
+        $$('input[name="ribbon"]').forEach(input => input.checked = input.value === state.ribbon);
+        $$('input[name="foliage"]').forEach(input => input.checked = input.value === state.foliage);
+        $$('input[name="delivery"]').forEach(input => input.checked = input.value === state.delivery);
+        $$('input[name="occasion"]').forEach(input => input.checked = input.value === state.occasion);
+        $("#quantity").value = String(state.quantity);
+        $("#useSecond").checked = state.useSecond;
+        $("#secondColorControls").hidden = !state.useSecond;
+        $("#recipient").value = state.recipient;
+        $("#note").value = state.note;
+        $("#vase").checked = state.vase;
+        $("#chocolates").checked = state.chocolates;
+        updateSecondChoices();
+      }
+
+      function updateSecondChoices() {
+        const select = $("#secondColor");
+        const old = state.second;
+        select.replaceChildren();
+        roses.filter(rose => rose.name !== state.main).forEach(rose => {
+          const option = document.createElement("option");
+          option.value = rose.name;
+          option.textContent = `${rose.name} · ${money(rose.price)} / stem`;
+          select.append(option);
+        });
+        if (old === state.main || !roses.some(rose => rose.name === old)) state.second = roses.find(rose => rose.name !== state.main).name;
+        select.value = state.second;
+        updateSplitOptions();
+      }
+
+      function updateSplitOptions() {
+        const count = $("#secondCount");
+        const previous = state.secondCount;
+        count.replaceChildren();
+        for (let n = 1; n < state.size; n++) {
+          const option = document.createElement("option");
+          option.value = String(n);
+          option.textContent = `${n} ${n === 1 ? "stem" : "stems"}`;
+          count.append(option);
+        }
+        state.secondCount = Math.max(1, Math.min(state.size - 1, previous));
+        count.value = String(state.secondCount);
+        const range = $("#splitRange");
+        range.max = String(state.size - 1);
+        range.value = String(state.secondCount);
+        range.setAttribute("aria-valuetext", `${state.secondCount} of ${state.size} second-colour roses`);
+        $("#splitReadout").textContent = `${state.secondCount} of ${state.size}`;
+      }
+
+      function itemCounts() {
+        if (!state.useSecond) return [{ rose: chosen(roses, state.main), count: state.size }];
+        return [
+          { rose: chosen(roses, state.main), count: state.size - state.secondCount },
+          { rose: chosen(roses, state.second), count: state.secondCount }
+        ];
+      }
+
+      function costs() {
+        const stems = itemCounts().reduce((sum, item) => sum + item.rose.price * item.count, 0);
+        const paper = chosen(papers, state.paper).price;
+        const foliage = chosen(foliageOptions, state.foliage).price;
+        const bouquetEach = stems + paper + foliage;
+        const extras = (state.vase ? 150 : 0) + (state.chocolates ? 200 : 0);
+        const delivery = state.delivery === "delivery" ? 80 : 0;
+        return { stems, paper, foliage, bouquetEach, quantity: state.quantity, bouquetSubtotal: bouquetEach * state.quantity, extras, delivery, total: bouquetEach * state.quantity + extras + delivery };
+      }
+
+      function makeSvg(tag, attrs, parent) {
+        const node = document.createElementNS(svgNS, tag);
+        Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, String(value)));
+        parent.append(node);
+        return node;
+      }
+
+      function flowerPositions(count) {
+        const rowLayouts = {
+          6: [3, 3], 9: [3, 3, 3], 12: [4, 4, 4], 18: [5, 4, 5, 4]
+        }[count];
+        const points = [];
+        const yStart = 105;
+        rowLayouts.forEach((cols, row) => {
+          const spacing = count === 18 ? 69 : 82;
+          const center = 280 + (row % 2 && count === 18 ? 17 : 0);
+          for (let col = 0; col < cols; col++) {
+            points.push({ x: center + (col - (cols - 1) / 2) * spacing, y: yStart + row * (count === 18 ? 37 : 43), r: count === 18 ? 31 : 35 });
+          }
+        });
+        return points;
+      }
+
+      function drawRose(parent, cx, cy, radius, rose, index) {
+        const group = makeSvg("g", { transform: `translate(${cx} ${cy})`, "aria-hidden": "true" }, parent);
+        makeSvg("circle", { cx: 0, cy: 0, r: radius + 2, fill: rose.dark, opacity: ".2" }, group);
+        for (let i = 0; i < 10; i++) {
+          const angle = i * 36 + (index % 2 ? 18 : 0);
+          makeSvg("ellipse", {
+            cx: 0, cy: -radius * .48, rx: radius * .37, ry: radius * .56,
+            fill: i % 2 ? rose.color : rose.light, stroke: rose.dark, "stroke-width": ".9",
+            transform: `rotate(${angle})`
+          }, group);
+        }
+        makeSvg("circle", { cx: 0, cy: 0, r: radius * .52, fill: rose.color, stroke: rose.dark, "stroke-width": "1" }, group);
+        for (let i = 0; i < 6; i++) {
+          makeSvg("ellipse", {
+            cx: 0, cy: -radius * .22, rx: radius * .2, ry: radius * .34,
+            fill: i % 2 ? rose.light : rose.color, stroke: rose.dark, "stroke-width": ".8",
+            transform: `rotate(${i * 60 + 30})`
+          }, group);
+        }
+        makeSvg("path", {
+          d: `M ${-radius*.32} ${-radius*.03} C ${-radius*.4} ${-radius*.44}, ${radius*.15} ${-radius*.52}, ${radius*.26} ${-radius*.2} C ${radius*.44} ${radius*.15}, ${radius*.04} ${radius*.38}, ${-radius*.18} ${radius*.22} C ${-radius*.4} ${radius*.05}, ${-radius*.12} ${-radius*.16}, ${radius*.13} ${-radius*.14} C ${radius*.28} ${-radius*.1}, ${radius*.2} ${radius*.17}, 0 ${radius*.18} C ${-radius*.1} ${radius*.1}, ${-radius*.04} 0, ${radius*.02} ${-radius*.02}`,
+          fill: rose.dark, stroke: rose.light, "stroke-width": "1.5", "stroke-linecap": "round", "stroke-linejoin": "round"
+        }, group);
+        makeSvg("circle", { cx: -radius*.12, cy: -radius*.17, r: radius*.055, fill: rose.light, opacity: ".8" }, group);
+      }
+
+      function drawFoliage() {
+        const foliage = $("#foliageLayer");
+        const type = state.foliage;
+        const greens = type === "Eucalyptus" ? ["#78958b", "#9eb2a7"] : ["#58775d", "#789477"];
+        for (let branch = 0; branch < 7; branch++) {
+          const baseX = 196 + branch * 27;
+          const lean = (branch - 3) * 13;
+          makeSvg("path", { d: `M 280 362 Q ${baseX + lean} 270 ${baseX} ${145 + (branch % 3) * 13}`, fill: "none", stroke: type === "Lavender sprigs" ? "#72815d" : "#59745a", "stroke-width": type === "Greenery" ? "2" : "1.5", "stroke-linecap": "round" }, foliage);
+          for (let leaf = 0; leaf < 4; leaf++) {
+            const t = (leaf + 1) / 5;
+            const x = 280 + (baseX - 280) * t + lean * (1 - t);
+            const y = 362 + (145 + (branch % 3) * 13 - 362) * t;
+            if (type === "Baby’s breath") {
+              makeSvg("path", { d: `M 280 362 Q ${x} ${y + 22} ${x} ${y}`, fill: "none", stroke: "#70815f", "stroke-width": "1.4" }, foliage);
+              for (let dot = 0; dot < 3; dot++) {
+                const dx = (dot - 1) * 7;
+                makeSvg("circle", { cx: x + dx, cy: y - 4 + Math.abs(dot - 1) * 3, r: "3.2", fill: "#fffaf0", stroke: "#dfd3bf", "stroke-width": ".7" }, foliage);
+              }
+            } else if (type === "Lavender sprigs") {
+              makeSvg("ellipse", { cx: x, cy: y, rx: "3.5", ry: "6", fill: "#8e77a7", transform: `rotate(${lean > 0 ? 24 : -24} ${x} ${y})` }, foliage);
+              makeSvg("ellipse", { cx: x + 5, cy: y - 7, rx: "3.5", ry: "6", fill: "#aa8dbb", transform: `rotate(28 ${x+5} ${y-7})` }, foliage);
+            } else if (type === "Eucalyptus") {
+              makeSvg("ellipse", { cx: x, cy: y, rx: "8", ry: "5", fill: greens[leaf % 2], stroke: "#5c796e", "stroke-width": ".7", transform: `rotate(${lean > 0 ? 28 : -28} ${x} ${y})` }, foliage);
+            } else {
+              const side = leaf % 2 ? 1 : -1;
+              makeSvg("path", { d: `M ${x} ${y} q ${side*16} -18 ${side*21} -3 q -6 15 ${side*-21} 3`, fill: greens[leaf % 2], stroke: "#46654d", "stroke-width": ".8" }, foliage);
+            }
+          }
+        }
+      }
+
+      function drawWrapAndRibbon() {
+        const wrap = $("#wrapLayer");
+        const ribbonGroup = $("#ribbonLayer");
+        const paper = chosen(papers, state.paper);
+        const ribbon = chosen(ribbons, state.ribbon);
+        makeSvg("path", { d: "M 154 236 Q 280 276 406 236 L 344 425 Q 280 450 216 425 Z", fill: paper.color, stroke: paper.edge, "stroke-width": "2" }, wrap);
+        makeSvg("path", { d: "M 154 236 Q 280 275 406 236 L 392 279 Q 280 313 168 279 Z", fill: paper.color, stroke: paper.edge, "stroke-width": "2" }, wrap);
+        makeSvg("path", { d: "M 180 272 Q 280 305 380 272", fill: "none", stroke: paper.edge, "stroke-width": "1.5", opacity: ".65" }, wrap);
+        makeSvg("path", { d: "M 154 236 L 187 257 L 169 279 Z M 406 236 L 373 257 L 391 279 Z", fill: paper.edge, opacity: ".3", stroke: paper.edge, "stroke-width": "1.2" }, wrap);
+        makeSvg("path", { d: "M 216 425 L 235 398 L 247 433 M 344 425 L 325 398 L 313 433", fill: "none", stroke: paper.edge, "stroke-width": "1.5", opacity: ".7" }, wrap);
+        makeSvg("path", { d: "M 229 427 Q 280 438 331 427", fill: "none", stroke: paper.edge, "stroke-width": "2", opacity: ".5" }, wrap);
+        makeSvg("path", { d: "M 273 339 C 258 337 230 326 234 306 C 237 290 257 298 279 330 Z", fill: ribbon.color, stroke: ribbon.shine, "stroke-width": "2" }, ribbonGroup);
+        makeSvg("path", { d: "M 287 339 C 302 337 330 326 326 306 C 323 290 303 298 281 330 Z", fill: ribbon.color, stroke: ribbon.shine, "stroke-width": "2" }, ribbonGroup);
+        makeSvg("path", { d: "M 272 346 L 249 389 L 278 373 L 285 347 Z M 288 346 L 311 389 L 282 373 L 275 347 Z", fill: ribbon.color, stroke: ribbon.shine, "stroke-width": "2", "stroke-linejoin": "round" }, ribbonGroup);
+        makeSvg("path", { d: "M 270 331 Q 250 314 242 306 M 290 331 Q 310 314 318 306 M 260 366 L 251 382 M 300 366 L 309 382", fill: "none", stroke: ribbon.shine, "stroke-width": "2", "stroke-linecap": "round", opacity: ".85" }, ribbonGroup);
+        makeSvg("ellipse", { cx: 280, cy: 341, rx: "12", ry: "11", fill: ribbon.shine, stroke: ribbon.color, "stroke-width": "2" }, ribbonGroup);
+        makeSvg("path", { d: "M 280 333 L 280 350", stroke: ribbon.color, "stroke-width": "1.5", opacity: ".7" }, ribbonGroup);
+      }
+
+      function renderBouquet() {
+        const roseLayer = $("#roseLayer");
+        const stemLayer = $("#stemLayer");
+        roseLayer.replaceChildren();
+        stemLayer.replaceChildren();
+        $("#foliageLayer").replaceChildren();
+        $("#wrapLayer").replaceChildren();
+        $("#ribbonLayer").replaceChildren();
+        drawFoliage();
+        const positions = flowerPositions(state.size);
+        const counts = itemCounts();
+        const assigned = [];
+        counts.forEach(item => { for (let i = 0; i < item.count; i++) assigned.push(item.rose); });
+        assigned.forEach((rose, index) => {
+          const point = positions[index];
+          makeSvg("path", { d: `M 280 360 Q ${point.x + (280-point.x)*.2} 282 ${point.x} ${point.y + 20}`, fill: "none", stroke: "#4e6f53", "stroke-width": "3", "stroke-linecap": "round" }, stemLayer);
+          if (index % 2 === 0) {
+            const lx = point.x + (280 - point.x) * .28;
+            const ly = 308 + (point.x % 17);
+            makeSvg("path", { d: `M ${lx} ${ly} q -22 -12 -23 2 q 9 13 23 -2 M ${lx+8} ${ly+17} q 19 -15 24 -3 q -8 16 -24 3`, fill: "#6e8d6a", stroke: "#496b50", "stroke-width": "1" }, stemLayer);
+          }
+        });
+        drawWrapAndRibbon();
+        assigned.forEach((rose, index) => {
+          const point = positions[index];
+          drawRose(roseLayer, point.x, point.y, point.r, rose, index);
+        });
+        const mix = counts.map(item => `${item.count} ${item.rose.name}`).join(" + ");
+        $("#bouquetTitle").textContent = `${state.size} ${state.size === 1 ? "rose" : "roses"}: ${mix}`;
+        $("#bouquetDescription").textContent = `${mix}, wrapped in ${state.paper} paper with a ${state.ribbon.toLowerCase()} ribbon and ${state.foliage.toLowerCase()}.`;
+        $("#previewStemCount").textContent = `${state.size} roses${state.quantity > 1 ? ` · ${state.quantity} bouquets` : ""}`;
+        $("#previewCaption").textContent = `${mix} · ${state.paper} · ${state.ribbon} ribbon · ${state.foliage}`;
+      }
+
+      function updatePrompt() {
+        const mix = itemCounts().map(item => `${item.count} ${item.rose.name}`).join(" and ");
+        const recipient = state.recipient.trim() || "no name provided";
+        $("#aiPrompt").value = `Write one warm gift-card message under 160 characters for ${recipient}, for ${state.occasion}, with a bouquet of ${mix}. Do not invent personal facts, prices, or delivery promises. Return only the message.`;
+      }
+
+      function updateNoteCounter() {
+        $("#noteCounter").textContent = `${state.note.length} / 160`;
+        $("#noteCounter").classList.toggle("over", state.note.length > 160);
+      }
+
+      function updateColorCounts() {
+        const counts = new Map(itemCounts().map(item => [item.rose.name, item.count]));
+        $$('input[name="main"]').forEach(input => {
+          const stems = counts.get(input.value) || 0;
+          const count = input.closest("label").querySelector(".rose-count");
+          count.textContent = `${stems} ${stems === 1 ? "stem" : "stems"}`;
+        });
+      }
+
+      function refresh() {
+        const total = costs().total;
+        $("#headerTotal").textContent = money(total);
+        $("#previewTotal").textContent = money(total);
+        $("#dockTotal").textContent = money(total);
+        renderBouquet();
+        updatePrompt();
+        updateNoteCounter();
+        updateColorCounts();
+      }
+
+      let activeStep = 0;
+      function setStep(index) {
+        activeStep = index;
+        $$(".tab").forEach((tab, i) => {
+          const active = i === index;
+          tab.setAttribute("aria-selected", String(active));
+          tab.tabIndex = active ? 0 : -1;
+          $(`#panel-${["bouquet", "finishing", "gift"][i]}`).hidden = !active;
+        });
+        $("#mobileBack").disabled = index === 0;
+        $("#mobileNext").textContent = index === 2 ? "Review quote" : "Next";
+        $("#mobileNext").setAttribute("aria-label", index === 2 ? "Review quote" : "Go to next step");
+      }
+
+      function updateQuote() {
+        const amount = costs();
+        const lines = [];
+        lines.push(["Roses per bouquet", `${state.size} · ${itemCounts().map(item => `${item.count} ${item.rose.name} @ ${money(item.rose.price)} = ${money(item.count * item.rose.price)}`).join(" + ")}`]);
+        lines.push(["Paper per bouquet", `${state.paper} · ${money(amount.paper)}`]);
+        lines.push(["Foliage per bouquet", `${state.foliage} · ${money(amount.foliage)}`]);
+        lines.push(["Bouquet subtotal", `${money(amount.bouquetEach)} × ${state.quantity} = ${money(amount.bouquetSubtotal)}`]);
+        if (state.vase) lines.push(["Glass vase · once per order", money(150)]);
+        if (state.chocolates) lines.push(["Chocolates · once per order", money(200)]);
+        lines.push([state.delivery === "delivery" ? "Local delivery · once per order" : "Pickup", money(amount.delivery)]);
+        lines.push(["Total", money(amount.total), true]);
+        const list = $("#quoteLines");
+        list.replaceChildren();
+        lines.forEach(([label, value, grand]) => {
+          const dt = document.createElement("dt");
+          const dd = document.createElement("dd");
+          dt.textContent = label;
+          dd.textContent = value;
+          if (grand) { dt.className = "grand"; dd.className = "grand"; }
+          list.append(dt, dd);
+        });
+        $("#cardPreview").textContent = state.note.trim() || "Your gift note will appear here.";
+        $("#quoteBox").classList.add("visible");
+        $("#quoteTitle").focus({ preventScroll: true });
+      }
+
+      function quoteText() {
+        const amount = costs();
+        const lines = [
+          "ROSE STUDIO — BOUQUET QUOTE",
+          "Design preview only · No order has been placed",
+          "",
+          `Rose mix per bouquet: ${itemCounts().map(item => `${item.count} ${item.rose.name} at ${money(item.rose.price)} each`).join(", ")}`,
+          `Bouquet size: ${state.size} roses`,
+          `Quantity: ${state.quantity} ${state.quantity === 1 ? "bouquet" : "bouquets"}`,
+          `Paper: ${state.paper} (${money(amount.paper)} per bouquet)`,
+          `Ribbon: ${state.ribbon} (complimentary)`,
+          `Foliage: ${state.foliage} (${money(amount.foliage)} per bouquet)`,
+          `Cost of stems per bouquet: ${money(amount.stems)}`,
+          `Bouquet cost with paper and foliage: ${money(amount.bouquetEach)} each`,
+          `Bouquets subtotal: ${money(amount.bouquetEach)} × ${state.quantity} = ${money(amount.bouquetSubtotal)}`,
+          `Vase: ${state.vase ? money(150) : "No"}`,
+          `Chocolates: ${state.chocolates ? money(200) : "No"}`,
+          `Getting it to you: ${state.delivery === "pickup" ? "Free pickup" : `Local delivery ${money(80)}`}`,
+          `TOTAL: ${money(amount.total)}`,
+          "",
+          `Recipient: ${state.recipient.trim() || "Not specified"}`,
+          `Occasion: ${state.occasion}`,
+          `Gift card: ${state.note.trim() || "No note added"}`
+        ];
+        return lines.join("\n");
+      }
+
+      document.addEventListener("change", event => {
+        const target = event.target;
+        if (target.matches('input[name="size"]')) {
+          state.size = Number(target.value);
+          updateSplitOptions();
+        } else if (target.matches('input[name="main"]')) {
+          state.main = target.value;
+          updateSecondChoices();
+        } else if (target.matches('input[name="paper"]')) state.paper = target.value;
+        else if (target.matches('input[name="ribbon"]')) state.ribbon = target.value;
+        else if (target.matches('input[name="foliage"]')) state.foliage = target.value;
+        else if (target.matches('input[name="delivery"]')) state.delivery = target.value;
+        else if (target.matches('input[name="occasion"]')) state.occasion = target.value;
+        else if (target.id === "quantity") state.quantity = Number(target.value);
+        else if (target.id === "useSecond") state.useSecond = target.checked;
+        else if (target.id === "secondColor") {
+          state.second = target.value;
+          if (state.second === state.main) state.second = roses.find(rose => rose.name !== state.main).name;
+          target.value = state.second;
+        } else if (target.id === "secondCount") {
+          state.secondCount = Number(target.value);
+          updateSplitOptions();
+        } else if (target.id === "vase") state.vase = target.checked;
+        else if (target.id === "chocolates") state.chocolates = target.checked;
+        else return;
+        $("#quoteBox").classList.remove("visible");
+        refresh();
+      });
+
+      $("#splitRange").addEventListener("input", event => {
+        state.secondCount = Number(event.target.value);
+        updateSplitOptions();
+        $("#quoteBox").classList.remove("visible");
+        refresh();
+      });
+      $("#note").addEventListener("input", event => {
+        state.note = event.target.value.slice(0, 160);
+        if (event.target.value !== state.note) event.target.value = state.note;
+        $("#quoteBox").classList.remove("visible");
+        refresh();
+      });
+      $("#recipient").addEventListener("input", event => {
+        state.recipient = event.target.value;
+        $("#quoteBox").classList.remove("visible");
+        refresh();
+      });
+      $$(".tab").forEach(tab => tab.addEventListener("click", () => setStep(Number(tab.dataset.step))));
+      $(".step-nav").addEventListener("keydown", event => {
+        if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(event.key)) return;
+        event.preventDefault();
+        const active = $$(".tab").findIndex(tab => tab.getAttribute("aria-selected") === "true");
+        const next = event.key === "Home" ? 0 : event.key === "End" ? 2 : (active + (event.key === "ArrowRight" ? 1 : 2)) % 3;
+        setStep(next);
+        $$(".tab")[next].focus();
+      });
+      $$("[data-next]").forEach(button => button.addEventListener("click", () => setStep(Number(button.dataset.next))));
+      $$("[data-back]").forEach(button => button.addEventListener("click", () => setStep(Number(button.dataset.back))));
+      $("#mobileBack").addEventListener("click", () => setStep(Math.max(0, activeStep - 1)));
+      $("#mobileNext").addEventListener("click", () => {
+        if (activeStep === 2) updateQuote();
+        else setStep(activeStep + 1);
+      });
+      $("#reviewQuote").addEventListener("click", updateQuote);
+      $("#resetDesigner").addEventListener("click", () => {
+        Object.assign(state, {
+          size: 6, quantity: 1, main: "Classic Red", useSecond: false, second: "Blush Pink", secondCount: 3,
+          paper: "Kraft", ribbon: "Wine", foliage: "Greenery", delivery: "pickup", vase: false, chocolates: false,
+          recipient: "", occasion: "Birthday", note: ""
+        });
+        syncInputs();
+        $("#quoteBox").classList.remove("visible");
+        $("#copyStatus").textContent = "Or select the prompt and press Ctrl+C (⌘C on Mac).";
+        setStep(0);
+        refresh();
+      });
+      $("#downloadQuote").addEventListener("click", () => {
+        const blob = new Blob([quoteText()], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "rose-quote.txt";
+        document.body.append(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+      $("#copyPrompt").addEventListener("click", async () => {
+        const prompt = $("#aiPrompt");
+        const status = $("#copyStatus");
+        try {
+          if (!navigator.clipboard || !window.isSecureContext) throw new Error("Clipboard unavailable");
+          await navigator.clipboard.writeText(prompt.value);
+          status.textContent = "Prompt copied. Paste it into a separate AI chat.";
+        } catch {
+          prompt.focus();
+          prompt.select();
+          status.textContent = "Prompt selected—press Ctrl+C (⌘C on Mac) to copy.";
+        }
+      });
+
+      refresh();
+    })();
+  </script>
+</body>
+</html>
